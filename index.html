@@ -2175,7 +2175,7 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // 玻璃漸層底色與高光反光，提升 App 圖示質感
+        // 1. 液態玻璃漸層底色
         const grad = ctx.createLinearGradient(0, 0, 180, 180);
         grad.addColorStop(0, '#38bdf8');
         grad.addColorStop(0.55, '#007aff');
@@ -2183,25 +2183,64 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 180, 180);
 
-        const sheen = ctx.createLinearGradient(0, 0, 0, 95);
-        sheen.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+        // 2. 右下柔光暈染，增添層次感
+        const glow = ctx.createRadialGradient(132, 134, 8, 132, 134, 78);
+        glow.addColorStop(0, 'rgba(255, 255, 255, 0.26)');
+        glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 3. 後方半透明玻璃卡片/硬幣（不封閉圓圈，改為交疊幾何形狀）
+        ctx.save();
+        ctx.translate(106, 74);
+        ctx.rotate(0.28);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-34, -24, 68, 48, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. 前方立體白色高光零錢/卡片主體（無文字、無外圈）
+        ctx.save();
+        ctx.translate(78, 102);
+        ctx.rotate(-0.18);
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.beginPath();
+        ctx.roundRect(-40, -28, 80, 56, 16);
+        ctx.fill();
+
+        // 卡片上的簡潔橫槓與右側亮點，象徵零錢與帳戶餘額
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = '#007aff';
+        ctx.beginPath();
+        ctx.roundRect(-24, -10, 32, 7, 3.5);
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.roundRect(-24, 4, 20, 6, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#5856d6';
+        ctx.beginPath();
+        ctx.arc(21, 7, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 5. 頂部玻璃弧形反光高光
+        const sheen = ctx.createLinearGradient(0, 0, 0, 92);
+        sheen.addColorStop(0, 'rgba(255, 255, 255, 0.44)');
         sheen.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
         ctx.fillStyle = sheen;
         ctx.beginPath();
-        ctx.ellipse(90, 26, 105, 58, 0, 0, Math.PI * 2);
+        ctx.ellipse(90, 22, 110, 54, 0, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(90, 94, 58, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 62px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('錢', 90, 97);
 
         const link = document.createElement('link');
         link.rel = 'apple-touch-icon';
