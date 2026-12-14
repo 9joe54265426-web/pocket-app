@@ -2175,23 +2175,33 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
+        // 玻璃漸層底色與高光反光，提升 App 圖示質感
         const grad = ctx.createLinearGradient(0, 0, 180, 180);
-        grad.addColorStop(0, '#007aff');
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.55, '#007aff');
         grad.addColorStop(1, '#5856d6');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 180, 180);
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        const sheen = ctx.createLinearGradient(0, 0, 0, 95);
+        sheen.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+        sheen.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+        ctx.fillStyle = sheen;
+        ctx.beginPath();
+        ctx.ellipse(90, 26, 105, 58, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(90, 90, 62, 0, Math.PI * 2);
+        ctx.arc(90, 94, 58, 0, Math.PI * 2);
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 64px "Noto Sans TC", sans-serif';
+        ctx.font = 'bold 62px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('錢', 90, 94);
+        ctx.fillText('錢', 90, 97);
 
         const link = document.createElement('link');
         link.rel = 'apple-touch-icon';
