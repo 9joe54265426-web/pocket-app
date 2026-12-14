@@ -2,102 +2,172 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="有零錢" />
-  <title>有零錢 · 日常手帳記帳</title>
+  <title>有零錢 · iOS 液態玻璃記帳</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
-      --bg-page: #f7f6f2;
-      --bg-card: #ffffff;
-      --bg-sub: #f2f0ea;
-      --text-primary: #1c1917;
-      --text-secondary: #57534e;
-      --text-muted: #8c857b;
-      --border-hairline: rgba(28, 25, 23, 0.09);
-      --accent-main: #1c1917;
-      --accent-soft: rgba(28, 25, 23, 0.08);
+      --bg-base: #eef2f9;
+      --glass-card: rgba(255, 255, 255, 0.56);
+      --glass-card-strong: rgba(255, 255, 255, 0.74);
+      --glass-sub: rgba(255, 255, 255, 0.42);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-border-outer: rgba(15, 23, 42, 0.08);
+      --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.85), 0 8px 32px rgba(31, 38, 135, 0.07);
+      --text-primary: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --accent-main: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.14);
+      --accent-glow: rgba(0, 122, 255, 0.24);
       --accent-contrast: #ffffff;
-      --card-radius: 1.5rem;
-      --sub-radius: 1rem;
-      --card-padding: 1.25rem;
+      --card-radius: 1.65rem;
+      --sub-radius: 1.1rem;
     }
 
     html.dark-theme {
-      --bg-page: #111315;
-      --bg-card: #181b1f;
-      --bg-sub: #22262c;
-      --text-primary: #f5f5f4;
-      --text-secondary: #d6d3d1;
+      --bg-base: #0b0e14;
+      --glass-card: rgba(28, 32, 42, 0.56);
+      --glass-card-strong: rgba(34, 39, 52, 0.78);
+      --glass-sub: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border-outer: rgba(255, 255, 255, 0.08);
+      --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), 0 10px 36px rgba(0, 0, 0, 0.42);
+      --text-primary: #f9fafb;
+      --text-secondary: #d1d5db;
       --text-muted: #9ca3af;
-      --border-hairline: rgba(255, 255, 255, 0.1);
     }
 
     body {
-      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-base);
       color: var(--text-primary);
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.3s ease, color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* 背景動態柔光光暈層：讓上方毛玻璃真正透出色彩層次 */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.72;
+      transition: background 0.5s ease;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: -60px;
+      background: var(--accent-glow);
+    }
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      top: 18%;
+      right: -110px;
+      background: rgba(168, 85, 247, 0.22);
+    }
+    .orb-3 {
+      width: 360px;
+      height: 360px;
+      bottom: -90px;
+      left: 15%;
+      background: rgba(56, 189, 248, 0.22);
+    }
+    html.dark-theme .ambient-orb {
+      opacity: 0.48;
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    .atelier-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-hairline);
+    /* iOS 高通透液態玻璃卡片 */
+    .ios-glass-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      outline: 1px solid var(--glass-border-outer);
       border-radius: var(--card-radius);
-      padding: var(--card-padding);
-      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.03);
-      transition: border-radius 0.2s ease, padding 0.2s ease, background-color 0.2s ease;
+      padding: 1.25rem;
+      box-shadow: var(--glass-highlight);
+      transition: transform 0.2s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .atelier-sub {
-      background-color: var(--bg-sub);
-      border: 1px solid var(--border-hairline);
+    .ios-glass-modal {
+      background: var(--glass-card-strong);
+      backdrop-filter: blur(34px) saturate(195%);
+      -webkit-backdrop-filter: blur(34px) saturate(195%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      padding: 1.25rem;
+      box-shadow: var(--glass-highlight);
+    }
+
+    .ios-glass-sub {
+      background: var(--glass-sub);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid var(--glass-border);
       border-radius: var(--sub-radius);
       color: var(--text-primary);
-      transition: border-radius 0.2s ease, background-color 0.2s ease;
+      transition: all 0.18s ease;
     }
 
-    .atelier-asset-panel {
-      background: linear-gradient(155deg, #1b1e23 0%, #121417 100%);
-      color: #f5f5f4;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    /* 主資產半透明玻璃漸層卡 */
+    .ios-hero-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.36) 100%);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      outline: 1px solid var(--glass-border-outer);
       border-radius: var(--card-radius);
-      padding: var(--card-padding);
+      padding: 1.35rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 36px rgba(15, 23, 42, 0.08);
     }
 
-    .atelier-asset-item {
-      background-color: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: var(--sub-radius);
-      color: #f5f5f4;
+    html.dark-theme .ios-hero-glass {
+      background: linear-gradient(135deg, rgba(45, 52, 70, 0.62) 0%, rgba(24, 28, 38, 0.42) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 40px rgba(0, 0, 0, 0.45);
     }
 
-    .atelier-input {
-      background-color: var(--bg-sub);
+    .ios-input {
+      background: var(--glass-sub);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: var(--text-primary);
-      border: 1px solid var(--border-hairline);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      border: 1px solid var(--glass-border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .atelier-input:focus {
+    .ios-input:focus {
       outline: none;
       border-color: var(--accent-main);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .accent-bg {
       background-color: var(--accent-main);
       color: var(--accent-contrast);
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
 
     .accent-soft-bg {
@@ -110,8 +180,12 @@
       box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
-    html.dark-theme .swatch-label-ink {
-      color: #f5f5f4;
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-animate {
+      animation: slideUpSheet 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -123,53 +197,67 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-24 lg:pb-10">
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-[var(--bg-page)]/90 border-b border-[var(--border-hairline)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+<body class="min-h-screen pb-28 lg:pb-12">
+  <!-- 背景柔光漸層光暈（營造 iOS 透明層次感） -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- 頂部半透明毛玻璃導覽列 -->
+  <header class="sticky top-0 z-30 backdrop-blur-2xl bg-[var(--glass-card)] border-b border-[var(--glass-border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-2xl accent-bg flex items-center justify-center shrink-0">
           <i data-lucide="wallet" class="w-4 h-4"></i>
         </div>
         <div class="truncate">
           <h1 id="headerBrandTitle" class="text-sm sm:text-base font-bold tracking-tight truncate">有零錢</h1>
-          <p id="headerBrandSubtitle" class="text-[11px] text-[var(--text-muted)] truncate">日常手帳記帳</p>
+          <p id="headerBrandSubtitle" class="text-[11px] text-[var(--text-muted)] truncate">日常透明玻璃記帳</p>
         </div>
       </div>
 
-      <nav class="hidden md:flex items-center gap-1 p-1 rounded-2xl atelier-sub">
+      <!-- 桌機版半透明膠囊分頁切換 -->
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-2xl ios-glass-sub">
         <button type="button" data-nav="ledger" onclick="switchMainTab('ledger')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">記帳與行事曆</button>
         <button type="button" data-nav="analytics" onclick="switchMainTab('analytics')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">分析與預算</button>
         <button type="button" data-nav="goals" onclick="switchMainTab('goals')" class="nav-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">存錢目標</button>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="toggleHideBalance()" title="切換顯示/隱藏餘額" class="p-2.5 rounded-xl atelier-sub hover:opacity-80 transition">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openOnboardingModal(0)" title="使用教學" class="p-2.5 rounded-xl ios-glass-sub hover:opacity-80 transition">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="toggleHideBalance()" title="切換顯示/隱藏餘額" class="p-2.5 rounded-xl ios-glass-sub hover:opacity-80 transition">
           <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
         </button>
-        <button type="button" onclick="toggleDarkMode()" title="切換深色/淺色主題" class="p-2.5 rounded-xl atelier-sub hover:opacity-80 transition">
+        <button type="button" onclick="toggleDarkMode()" title="切換深色/淺色玻璃" class="p-2.5 rounded-xl ios-glass-sub hover:opacity-80 transition">
           <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
-        <button type="button" onclick="openSettingsModal()" title="手帳與主題設定" class="p-2.5 rounded-xl atelier-sub hover:opacity-80 transition">
+        <button type="button" onclick="openSettingsModal()" title="玻璃色彩與設定" class="p-2.5 rounded-xl ios-glass-sub hover:opacity-80 transition">
           <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
   </header>
 
+  <!-- 輕量提示氣泡 -->
   <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
     <div id="toastMessage" class="px-4 py-2 rounded-full text-xs font-semibold shadow-lg accent-bg"></div>
   </div>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+    <!-- 頂部透明玻璃資產卡與本月收支 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-7 atelier-asset-panel">
+      <div class="lg:col-span-7 ios-hero-glass">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-xs text-stone-400">可用資產總額</p>
+            <p class="text-xs font-medium text-[var(--text-muted)]">可用資產總額</p>
             <div class="flex items-baseline gap-2.5 mt-1">
-              <span id="totalAssetDisplay" class="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight">$0</span>
+              <span id="totalAssetDisplay" class="text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight">$0</span>
               <span id="lastUndoBadge" class="hidden">
-                <button type="button" onclick="undoLastTransaction()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-stone-100 transition">
+                <button type="button" onclick="undoLastTransaction()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ios-glass-sub hover:opacity-85 transition">
                   <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
                   復原上一筆
                 </button>
@@ -178,205 +266,102 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openWalletModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">
+            <button type="button" onclick="openTxDrawer()" class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold accent-bg hover:opacity-90 transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              記一筆
+            </button>
+            <button type="button" onclick="openWalletModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold ios-glass-sub hover:opacity-85 transition">
+              <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
               新增帳戶
             </button>
           </div>
         </div>
 
+        <!-- 半透明帳戶小卡 -->
         <div id="walletListContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4"></div>
       </div>
 
-      <div class="lg:col-span-5 atelier-card flex flex-col justify-between gap-3">
+      <!-- 右側本月收支 + 待收回分帳 -->
+      <div class="lg:col-span-5 ios-glass-card flex flex-col justify-between gap-3">
         <div class="grid grid-cols-2 gap-3">
-          <div class="atelier-sub p-3">
-            <p class="text-[11px] text-[var(--text-muted)]">本月支出</p>
-            <p id="monthExpenseDisplay" class="text-lg font-bold tabular-nums text-rose-600 mt-0.5">$0</p>
+          <div class="ios-glass-sub p-3.5">
+            <p class="text-[11px] font-medium text-[var(--text-muted)]">本月支出</p>
+            <p id="monthExpenseDisplay" class="text-lg font-bold tabular-nums text-rose-500 mt-0.5">$0</p>
           </div>
-          <div class="atelier-sub p-3">
-            <p class="text-[11px] text-[var(--text-muted)]">本月收入</p>
-            <p id="monthIncomeDisplay" class="text-lg font-bold tabular-nums text-emerald-600 mt-0.5">$0</p>
+          <div class="ios-glass-sub p-3.5">
+            <p class="text-[11px] font-medium text-[var(--text-muted)]">本月收入</p>
+            <p id="monthIncomeDisplay" class="text-lg font-bold tabular-nums text-emerald-500 mt-0.5">$0</p>
           </div>
         </div>
 
-        <div class="atelier-sub p-3">
+        <div class="ios-glass-sub p-3.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <i data-lucide="users" class="w-3.5 h-3.5 text-[var(--text-secondary)]"></i>
               <span class="text-xs font-semibold">待收回分帳款項</span>
             </div>
-            <span id="pendingSplitTotalDisplay" class="text-xs font-bold tabular-nums accent-soft-bg px-2 py-0.5 rounded-full">$0</span>
+            <span id="pendingSplitTotalDisplay" class="text-xs font-bold tabular-nums accent-soft-bg px-2.5 py-0.5 rounded-full">$0</span>
           </div>
-          <div id="pendingSplitList" class="mt-2 space-y-1.5 max-h-28 overflow-y-auto no-scrollbar">
+          <div id="pendingSplitList" class="mt-2 space-y-1.5 max-h-24 overflow-y-auto no-scrollbar">
             <p class="text-[11px] text-[var(--text-muted)]">目前沒有未結清的代墊分帳。</p>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- 分頁一：行事曆與明細 -->
     <section id="tab-ledger" class="space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-5 atelier-card space-y-4">
+        <div id="calendarCard" class="lg:col-span-6 ios-glass-card space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">快速記一筆</h2>
-            <span class="text-[11px] text-[var(--text-muted)]">轉帳不計入收支</span>
-          </div>
-
-          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl atelier-sub">
-            <button type="button" id="typeBtn-expense" onclick="setTxType('expense')" class="py-2 rounded-xl text-xs font-semibold transition">支出</button>
-            <button type="button" id="typeBtn-income" onclick="setTxType('income')" class="py-2 rounded-xl text-xs font-semibold transition">收入</button>
-            <button type="button" id="typeBtn-transfer" onclick="setTxType('transfer')" class="py-2 rounded-xl text-xs font-semibold transition">轉帳</button>
-          </div>
-
-          <form id="txForm" onsubmit="handleCreateTransaction(event)" class="space-y-3.5">
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">日期</label>
-                <input type="date" id="txDate" required class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-medium" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">金額 (TWD)</label>
-                <input type="number" id="txAmount" min="1" step="1" required placeholder="0" class="atelier-input w-full px-3 py-2 rounded-xl text-sm font-bold tabular-nums" />
-              </div>
-            </div>
-
-            <div id="quickAmountsRow" class="flex flex-wrap gap-1.5"></div>
-
-            <div id="standardTxFields" class="space-y-3">
-              <div>
-                <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">支付 / 入帳帳戶</label>
-                <select id="txWallet" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-medium"></select>
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-[11px] font-medium text-[var(--text-secondary)]">分類</label>
-                  <button type="button" onclick="openCategoryModal()" class="text-[11px] font-semibold underline text-[var(--text-secondary)] hover:text-[var(--text-primary)]">+ 新增分類</button>
-                </div>
-                <div id="categoryPillsContainer" class="grid grid-cols-4 gap-1.5"></div>
-              </div>
-
-              <div id="recipientSection">
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-[11px] font-medium text-[var(--text-secondary)]">支出對象</label>
-                  <div class="flex items-center gap-1">
-                    <input type="text" id="newRecipientInput" placeholder="新增對象" class="atelier-input px-2 py-1 rounded-lg text-[11px] w-24" />
-                    <button type="button" onclick="addRecipientFromInput()" class="px-2 py-1 rounded-lg atelier-sub text-[11px] font-semibold">加入</button>
-                  </div>
-                </div>
-                <div id="recipientPillsContainer" class="flex flex-wrap gap-1.5"></div>
-              </div>
-
-              <div id="splitBox" class="atelier-sub p-3 space-y-2.5">
-                <label class="flex items-center justify-between cursor-pointer select-none">
-                  <span class="text-xs font-semibold flex items-center gap-1.5">
-                    <i data-lucide="split" class="w-3.5 h-3.5"></i>
-                    幫人代墊 / 朋友分帳
-                  </span>
-                  <input type="checkbox" id="txSplitEnabled" onchange="toggleSplitOptions()" class="w-4 h-4 accent-[var(--accent-main)] rounded" />
-                </label>
-
-                <div id="splitOptionsPanel" class="hidden space-y-2 pt-2 border-t border-[var(--border-hairline)]">
-                  <div class="grid grid-cols-2 gap-2">
-                    <div>
-                      <label class="block text-[11px] text-[var(--text-muted)] mb-1">分帳方式</label>
-                      <select id="txSplitMode" onchange="updateSplitPreview()" class="atelier-input w-full px-2.5 py-1.5 rounded-xl text-xs">
-                        <option value="equal">平均分攤 (AA 制)</option>
-                        <option value="custom">自訂對方應付</option>
-                      </select>
-                    </div>
-                    <div id="splitPeopleCountBox">
-                      <label class="block text-[11px] text-[var(--text-muted)] mb-1">分攤人數（含自己）</label>
-                      <input type="number" id="txSplitPeople" min="2" max="30" value="2" oninput="updateSplitPreview()" class="atelier-input w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums" />
-                    </div>
-                    <div id="splitCustomAmountBox" class="hidden">
-                      <label class="block text-[11px] text-[var(--text-muted)] mb-1">對方應還金額</label>
-                      <input type="number" id="txSplitOwedInput" min="0" step="1" value="0" oninput="updateSplitPreview()" class="atelier-input w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums" />
-                    </div>
-                  </div>
-                  <input type="text" id="txSplitCounterparty" placeholder="分帳對象名稱（例如：小明、同事）" class="atelier-input w-full px-2.5 py-1.5 rounded-xl text-xs" />
-                  <p id="splitPreviewText" class="text-[11px] text-[var(--text-secondary)] tabular-nums"></p>
-                </div>
-              </div>
-            </div>
-
-            <div id="transferTxFields" class="hidden space-y-3 atelier-sub p-3">
-              <p class="text-[11px] text-[var(--text-muted)]">純粹移動帳戶餘額（例如 ATM 提款或銀行轉帳），不計入支出或收入。</p>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">轉出帳戶</label>
-                  <select id="txFromWallet" onchange="syncTransferWallets('from')" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-medium"></select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">轉入帳戶</label>
-                  <select id="txToWallet" onchange="syncTransferWallets('to')" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-medium"></select>
-                </div>
-              </div>
-            </div>
-
             <div>
-              <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">備註</label>
-              <input type="text" id="txNote" maxlength="60" placeholder="例如：午餐便當、ATM 領現金、手搖飲" class="atelier-input w-full px-3 py-2 rounded-xl text-xs" />
+              <h2 id="calendarMonthTitle" class="text-sm font-bold tabular-nums">2026 年 12 月</h2>
+              <p class="text-[11px] text-[var(--text-muted)]">左右滑動可切換月份，點擊日期查看當日明細</p>
             </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="shiftCalendarMonth(-1)" class="p-2 rounded-xl ios-glass-sub hover:opacity-80">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="jumpToToday()" class="px-2.5 py-1.5 rounded-xl ios-glass-sub text-xs font-semibold">今天</button>
+              <button type="button" onclick="shiftCalendarMonth(1)" class="p-2 rounded-xl ios-glass-sub hover:opacity-80">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
 
-            <button type="submit" class="w-full py-2.5 rounded-2xl accent-bg text-xs font-bold tracking-wide hover:opacity-95 transition">
-              儲存這筆紀錄
-            </button>
-          </form>
+          <div id="calendarWeekHeader" class="grid grid-cols-7 text-center text-[11px] font-semibold text-[var(--text-muted)] py-1"></div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
 
-        <div class="lg:col-span-7 space-y-5">
-          <div id="calendarCard" class="atelier-card space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 id="calendarMonthTitle" class="text-sm font-bold tabular-nums">2026 年 12 月</h2>
-                <p class="text-[11px] text-[var(--text-muted)]">左右滑動可切換月份，點擊日期查看當日明細</p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="shiftCalendarMonth(-1)" class="p-2 rounded-xl atelier-sub hover:opacity-80">
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="jumpToToday()" class="px-2.5 py-1.5 rounded-xl atelier-sub text-xs font-semibold">今天</button>
-                <button type="button" onclick="shiftCalendarMonth(1)" class="p-2 rounded-xl atelier-sub hover:opacity-80">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
-              </div>
+        <div class="lg:col-span-6 ios-glass-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="ledgerListTitle" class="text-sm font-bold">當日明細</h3>
+              <p id="ledgerListSubtitle" class="text-[11px] text-[var(--text-muted)]">點擊明細可編輯修改，右側垃圾桶可刪除還原</p>
             </div>
-
-            <div id="calendarWeekHeader" class="grid grid-cols-7 text-center text-[11px] font-semibold text-[var(--text-muted)] py-1"></div>
-            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+            <div class="flex items-center gap-1.5">
+              <select id="ledgerTypeFilter" onchange="renderLedgerList()" class="ios-input px-2.5 py-1.5 rounded-xl text-xs">
+                <option value="all">全部類型</option>
+                <option value="expense">僅支出</option>
+                <option value="income">僅收入</option>
+                <option value="transfer">僅轉帳</option>
+              </select>
+              <button type="button" id="showAllDatesBtn" onclick="toggleShowAllDates()" class="px-2.5 py-1.5 rounded-xl ios-glass-sub text-xs font-semibold">顯示全部</button>
+            </div>
           </div>
 
-          <div class="atelier-card space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 id="ledgerListTitle" class="text-sm font-bold">當日明細</h3>
-                <p id="ledgerListSubtitle" class="text-[11px] text-[var(--text-muted)]">點擊任一筆可刪除並還原帳戶餘額</p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <select id="ledgerTypeFilter" onchange="renderLedgerList()" class="atelier-input px-2.5 py-1.5 rounded-xl text-xs">
-                  <option value="all">全部類型</option>
-                  <option value="expense">僅支出</option>
-                  <option value="income">僅收入</option>
-                  <option value="transfer">僅轉帳</option>
-                </select>
-                <button type="button" id="showAllDatesBtn" onclick="toggleShowAllDates()" class="px-2.5 py-1.5 rounded-xl atelier-sub text-xs font-semibold">顯示全部紀錄</button>
-              </div>
-            </div>
-
-            <div id="txListContainer" class="space-y-2"></div>
-          </div>
+          <div id="txListContainer" class="space-y-2"></div>
         </div>
       </div>
     </section>
 
+    <!-- 分頁二：分析與預算 -->
     <section id="tab-analytics" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-5 atelier-card space-y-4">
+        <div class="lg:col-span-5 ios-glass-card space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold">本月支出結構</h2>
-            <div class="flex items-center gap-1 p-1 rounded-xl atelier-sub text-[11px]">
+            <div class="flex items-center gap-1 p-1 rounded-xl ios-glass-sub text-[11px]">
               <button type="button" id="pieMode-category" onclick="setPieMode('category')" class="px-2.5 py-1 rounded-lg font-semibold">依分類</button>
               <button type="button" id="pieMode-recipient" onclick="setPieMode('recipient')" class="px-2.5 py-1 rounded-lg font-semibold">依對象</button>
             </div>
@@ -388,12 +373,12 @@
           </div>
         </div>
 
-        <div class="lg:col-span-7 atelier-card space-y-4">
+        <div class="lg:col-span-7 ios-glass-card space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold">每月預算進度</h2>
             <span id="budgetSummaryText" class="text-xs font-semibold tabular-nums text-[var(--text-secondary)]"></span>
           </div>
-          <div class="w-full h-3 rounded-full atelier-sub overflow-hidden">
+          <div class="w-full h-3 rounded-full ios-glass-sub overflow-hidden">
             <div id="budgetProgressBar" class="h-full accent-bg transition-all duration-300" style="width: 0%;"></div>
           </div>
           <p id="budgetStatusNote" class="text-xs text-[var(--text-muted)]">轉帳與未收回代墊不會誤算為一般支出，預算更貼近真實花費。</p>
@@ -401,14 +386,15 @@
       </div>
     </section>
 
+    <!-- 分頁三：存錢目標 -->
     <section id="tab-goals" class="hidden space-y-5">
-      <div class="atelier-card space-y-4">
+      <div class="ios-glass-card space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold">存錢目標</h2>
             <p class="text-[11px] text-[var(--text-muted)]">為旅行、緊急預備金或裝備設定目標金額</p>
           </div>
-          <button type="button" onclick="openGoalModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl accent-bg text-xs font-semibold">
+          <button type="button" onclick="openGoalModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl accent-bg text-xs font-semibold">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             新增目標
           </button>
@@ -418,39 +404,197 @@
     </section>
   </main>
 
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 backdrop-blur-md bg-[var(--bg-card)]/95 border-t border-[var(--border-hairline)]">
-    <div class="grid grid-cols-3 px-2 py-1.5">
-      <button type="button" data-nav="ledger" onclick="switchMainTab('ledger')" class="mobile-nav-btn flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+  <!-- 手機版底部懸浮玻璃導覽膠囊 + + 記帳按鈕 -->
+  <nav class="md:hidden fixed bottom-3 inset-x-3 z-30">
+    <div class="ios-glass-modal !p-1.5 !rounded-3xl grid grid-cols-4 items-center">
+      <button type="button" data-nav="ledger" onclick="switchMainTab('ledger')" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-2xl text-[11px] font-semibold transition">
         <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
-        記帳
+        明細
       </button>
-      <button type="button" data-nav="analytics" onclick="switchMainTab('analytics')" class="mobile-nav-btn flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+      <button type="button" data-nav="analytics" onclick="switchMainTab('analytics')" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-2xl text-[11px] font-semibold transition">
         <i data-lucide="pie-chart" class="w-4 h-4 mb-0.5"></i>
         分析
       </button>
-      <button type="button" data-nav="goals" onclick="switchMainTab('goals')" class="mobile-nav-btn flex flex-col items-center py-1 rounded-xl text-[11px] font-semibold">
+      <button type="button" data-nav="goals" onclick="switchMainTab('goals')" class="mobile-nav-btn flex flex-col items-center py-1.5 rounded-2xl text-[11px] font-semibold transition">
         <i data-lucide="piggy-bank" class="w-4 h-4 mb-0.5"></i>
         目標
       </button>
+      <div class="flex justify-center">
+        <button type="button" onclick="openTxDrawer()" aria-label="新增記帳" class="w-full py-2.5 px-3 rounded-2xl accent-bg flex items-center justify-center gap-1 text-xs font-bold active:scale-95 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>記帳</span>
+        </button>
+      </div>
     </div>
   </nav>
 
-  <div id="walletModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="atelier-card w-full max-w-sm space-y-4">
+  <!-- 滑出式玻璃記帳 / 編輯抽屜 + 內建計算機鍵盤 -->
+  <div id="txDrawerModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-md flex items-end sm:items-center justify-center sm:p-4">
+    <div class="ios-glass-modal sheet-animate w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-b-none sm:rounded-b-[var(--card-radius)] space-y-3.5 pb-6">
+      <div class="flex items-center justify-between pb-2 border-b border-[var(--glass-border)]">
+        <div>
+          <h2 id="txDrawerTitle" class="text-sm font-bold">快速記一筆</h2>
+          <p class="text-[11px] text-[var(--text-muted)]">可使用下方計算機鍵盤加減算金額</p>
+        </div>
+        <button type="button" onclick="closeTxDrawer()" class="p-1.5 rounded-xl ios-glass-sub">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl ios-glass-sub">
+        <button type="button" id="typeBtn-expense" onclick="setTxType('expense')" class="py-2 rounded-xl text-xs font-semibold transition">支出</button>
+        <button type="button" id="typeBtn-income" onclick="setTxType('income')" class="py-2 rounded-xl text-xs font-semibold transition">收入</button>
+        <button type="button" id="typeBtn-transfer" onclick="setTxType('transfer')" class="py-2 rounded-xl text-xs font-semibold transition">轉帳</button>
+      </div>
+
+      <form id="txForm" onsubmit="handleSaveTransaction(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">日期</label>
+            <input type="date" id="txDate" required class="ios-input w-full px-3 py-2 rounded-xl text-xs font-medium" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-medium text-[var(--text-secondary)]">金額 (TWD)</label>
+              <button type="button" onclick="toggleCalcKeypad()" class="text-[11px] font-semibold underline text-[var(--text-secondary)]">
+                計算機
+              </button>
+            </div>
+            <input type="text" id="txAmountDisplay" readonly onclick="openCalcKeypad()" value="0" class="ios-input w-full px-3 py-2 rounded-xl text-base font-extrabold tabular-nums text-right cursor-pointer" />
+            <input type="hidden" id="txAmount" value="0" />
+          </div>
+        </div>
+
+        <!-- 半透明計算機數字鍵盤 -->
+        <div id="calcKeypadBox" class="ios-glass-sub p-2.5 space-y-2">
+          <div class="flex items-center justify-between text-[11px] text-[var(--text-muted)] px-1">
+            <span id="calcExpressionPreview" class="truncate tabular-nums">輸入數字或按 + / - 累加</span>
+            <div id="quickAmountsRow" class="flex gap-1"></div>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-sm font-bold tabular-nums">
+            <button type="button" onclick="calcPress('7')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">7</button>
+            <button type="button" onclick="calcPress('8')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">8</button>
+            <button type="button" onclick="calcPress('9')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">9</button>
+            <button type="button" onclick="calcBackspace()" class="py-2.5 rounded-xl ios-glass-sub text-xs active:scale-95">⌫</button>
+
+            <button type="button" onclick="calcPress('4')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">4</button>
+            <button type="button" onclick="calcPress('5')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">5</button>
+            <button type="button" onclick="calcPress('6')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">6</button>
+            <button type="button" onclick="calcOp('+')" class="py-2.5 rounded-xl accent-soft-bg text-base active:scale-95">+</button>
+
+            <button type="button" onclick="calcPress('1')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">1</button>
+            <button type="button" onclick="calcPress('2')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">2</button>
+            <button type="button" onclick="calcPress('3')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">3</button>
+            <button type="button" onclick="calcOp('-')" class="py-2.5 rounded-xl accent-soft-bg text-base active:scale-95">−</button>
+
+            <button type="button" onclick="calcClear()" class="py-2.5 rounded-xl ios-glass-sub text-xs text-rose-500 active:scale-95">C</button>
+            <button type="button" onclick="calcPress('0')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">0</button>
+            <button type="button" onclick="calcPress('00')" class="py-2.5 rounded-xl ios-glass-sub hover:opacity-80 active:scale-95">00</button>
+            <button type="button" onclick="calcEquals()" class="py-2.5 rounded-xl accent-bg text-base active:scale-95">=</button>
+          </div>
+        </div>
+
+        <div id="standardTxFields" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">支付 / 入帳帳戶</label>
+            <select id="txWallet" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-medium"></select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-medium text-[var(--text-secondary)]">分類</label>
+              <button type="button" onclick="openCategoryModal()" class="text-[11px] font-semibold underline text-[var(--text-secondary)] hover:text-[var(--text-primary)]">+ 新增分類</button>
+            </div>
+            <div id="categoryPillsContainer" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+
+          <div id="recipientSection">
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-medium text-[var(--text-secondary)]">支出對象</label>
+              <div class="flex items-center gap-1">
+                <input type="text" id="newRecipientInput" placeholder="新增對象" class="ios-input px-2 py-1 rounded-lg text-[11px] w-24" />
+                <button type="button" onclick="addRecipientFromInput()" class="px-2 py-1 rounded-lg ios-glass-sub text-[11px] font-semibold">加入</button>
+              </div>
+            </div>
+            <div id="recipientPillsContainer" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="splitBox" class="ios-glass-sub p-3 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span class="text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="split" class="w-3.5 h-3.5"></i>
+                幫人代墊 / 朋友分帳
+              </span>
+              <input type="checkbox" id="txSplitEnabled" onchange="toggleSplitOptions()" class="w-4 h-4 accent-[var(--accent-main)] rounded" />
+            </label>
+
+            <div id="splitOptionsPanel" class="hidden space-y-2 pt-2 border-t border-[var(--glass-border)]">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] text-[var(--text-muted)] mb-1">分帳方式</label>
+                  <select id="txSplitMode" onchange="updateSplitPreview()" class="ios-input w-full px-2.5 py-1.5 rounded-xl text-xs">
+                    <option value="equal">平均分攤 (AA 制)</option>
+                    <option value="custom">自訂對方應付</option>
+                  </select>
+                </div>
+                <div id="splitPeopleCountBox">
+                  <label class="block text-[11px] text-[var(--text-muted)] mb-1">分攤人數（含自己）</label>
+                  <input type="number" id="txSplitPeople" min="2" max="30" value="2" oninput="updateSplitPreview()" class="ios-input w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums" />
+                </div>
+                <div id="splitCustomAmountBox" class="hidden">
+                  <label class="block text-[11px] text-[var(--text-muted)] mb-1">對方應還金額</label>
+                  <input type="number" id="txSplitOwedInput" min="0" step="1" value="0" oninput="updateSplitPreview()" class="ios-input w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums" />
+                </div>
+              </div>
+              <input type="text" id="txSplitCounterparty" placeholder="分帳對象名稱（例如：小明、同事）" class="ios-input w-full px-2.5 py-1.5 rounded-xl text-xs" />
+              <p id="splitPreviewText" class="text-[11px] text-[var(--text-secondary)] tabular-nums"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="transferTxFields" class="hidden space-y-3 ios-glass-sub p-3">
+          <p class="text-[11px] text-[var(--text-muted)]">純粹移動帳戶餘額（例如 ATM 提款或銀行轉帳），不計入支出或收入。</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">轉出帳戶</label>
+              <select id="txFromWallet" onchange="syncTransferWallets('from')" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-medium"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">轉入帳戶</label>
+              <select id="txToWallet" onchange="syncTransferWallets('to')" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-medium"></select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">備註</label>
+          <input type="text" id="txNote" maxlength="60" placeholder="例如：午餐便當、ATM 領現金、手搖飲" class="ios-input w-full px-3 py-2 rounded-xl text-xs" />
+        </div>
+
+        <button type="submit" id="txSubmitBtn" class="w-full py-3 rounded-2xl accent-bg text-xs font-bold tracking-wide hover:opacity-95 active:scale-98 transition">
+          儲存這筆紀錄
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 新增帳戶 Modal -->
+  <div id="walletModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="ios-glass-modal w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold">新增帳戶</h3>
-        <button type="button" onclick="closeModal('walletModal')" class="p-1 rounded-lg hover:bg-[var(--bg-sub)]">
+        <button type="button" onclick="closeModal('walletModal')" class="p-1.5 rounded-xl ios-glass-sub">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form onsubmit="handleCreateWallet(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">帳戶名稱</label>
-          <input type="text" id="walletNameInput" required maxlength="20" placeholder="例如：玉山銀行、iPASS MONEY" class="atelier-input w-full px-3 py-2 rounded-xl text-xs" />
+          <input type="text" id="walletNameInput" required maxlength="20" placeholder="例如：玉山銀行、iPASS MONEY" class="ios-input w-full px-3 py-2 rounded-xl text-xs" />
         </div>
         <div>
           <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">帳戶類型</label>
-          <select id="walletTypeInput" class="atelier-input w-full px-3 py-2 rounded-xl text-xs">
+          <select id="walletTypeInput" class="ios-input w-full px-3 py-2 rounded-xl text-xs">
             <option value="現金">現金</option>
             <option value="銀行帳戶">銀行帳戶</option>
             <option value="行動支付">行動支付</option>
@@ -458,126 +602,112 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">初始餘額 (TWD)</label>
-          <input type="number" id="walletBalanceInput" step="1" value="0" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-semibold tabular-nums" />
+          <input type="number" id="walletBalanceInput" step="1" value="0" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-semibold tabular-nums" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('walletModal')" class="px-3.5 py-2 rounded-xl atelier-sub text-xs font-semibold">取消</button>
+          <button type="button" onclick="closeModal('walletModal')" class="px-3.5 py-2 rounded-xl ios-glass-sub text-xs font-semibold">取消</button>
           <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">建立帳戶</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="atelier-card w-full max-w-sm space-y-4">
+  <!-- 新增分類 Modal -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="ios-glass-modal w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold">新增自訂分類</h3>
-        <button type="button" onclick="closeModal('categoryModal')" class="p-1 rounded-lg hover:bg-[var(--bg-sub)]">
+        <button type="button" onclick="closeModal('categoryModal')" class="p-1.5 rounded-xl ios-glass-sub">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form onsubmit="handleCreateCategory(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">分類名稱</label>
-          <input type="text" id="categoryNameInput" required maxlength="12" placeholder="例如：咖啡、健身、寵物" class="atelier-input w-full px-3 py-2 rounded-xl text-xs" />
+          <input type="text" id="categoryNameInput" required maxlength="12" placeholder="例如：咖啡、健身、寵物" class="ios-input w-full px-3 py-2 rounded-xl text-xs" />
         </div>
         <div>
           <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">所屬類型</label>
-          <select id="categoryTypeInput" class="atelier-input w-full px-3 py-2 rounded-xl text-xs">
+          <select id="categoryTypeInput" class="ios-input w-full px-3 py-2 rounded-xl text-xs">
             <option value="expense">支出分類</option>
             <option value="income">收入分類</option>
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('categoryModal')" class="px-3.5 py-2 rounded-xl atelier-sub text-xs font-semibold">取消</button>
+          <button type="button" onclick="closeModal('categoryModal')" class="px-3.5 py-2 rounded-xl ios-glass-sub text-xs font-semibold">取消</button>
           <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">新增</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="goalModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="atelier-card w-full max-w-sm space-y-4">
+  <!-- 新增存錢目標 Modal -->
+  <div id="goalModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="ios-glass-modal w-full max-w-sm space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold">新增存錢目標</h3>
-        <button type="button" onclick="closeModal('goalModal')" class="p-1 rounded-lg hover:bg-[var(--bg-sub)]">
+        <button type="button" onclick="closeModal('goalModal')" class="p-1.5 rounded-xl ios-glass-sub">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form onsubmit="handleCreateGoal(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">目標名稱</label>
-          <input type="text" id="goalTitleInput" required maxlength="20" placeholder="例如：京都旅行基金" class="atelier-input w-full px-3 py-2 rounded-xl text-xs" />
+          <input type="text" id="goalTitleInput" required maxlength="20" placeholder="例如：京都旅行基金" class="ios-input w-full px-3 py-2 rounded-xl text-xs" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">目標金額</label>
-            <input type="number" id="goalTargetInput" required min="1" step="1" placeholder="30000" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-semibold tabular-nums" />
+            <input type="number" id="goalTargetInput" required min="1" step="1" placeholder="30000" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-semibold tabular-nums" />
           </div>
           <div>
             <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">目前已存</label>
-            <input type="number" id="goalSavedInput" min="0" step="1" value="0" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-semibold tabular-nums" />
+            <input type="number" id="goalSavedInput" min="0" step="1" value="0" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-semibold tabular-nums" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('goalModal')" class="px-3.5 py-2 rounded-xl atelier-sub text-xs font-semibold">取消</button>
+          <button type="button" onclick="closeModal('goalModal')" class="px-3.5 py-2 rounded-xl ios-glass-sub text-xs font-semibold">取消</button>
           <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">建立目標</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="atelier-card w-full max-w-lg max-h-[88vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between sticky top-0 bg-[var(--bg-card)] pb-2 border-b border-[var(--border-hairline)]">
-        <h3 class="text-sm font-bold">手帳設定與客製化</h3>
-        <button type="button" onclick="closeModal('settingsModal')" class="p-1 rounded-lg hover:bg-[var(--bg-sub)]">
+  <!-- 設定與玻璃光暈色調 Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="ios-glass-modal w-full max-w-lg max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-[var(--glass-border)]">
+        <h3 class="text-sm font-bold">玻璃光暈與手帳設定</h3>
+        <button type="button" onclick="closeModal('settingsModal')" class="p-1.5 rounded-xl ios-glass-sub">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <div class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-2">主題強調色（點擊即時預覽）</label>
+          <label class="block text-xs font-medium text-[var(--text-secondary)] mb-2">玻璃光暈與按鈕色調（點擊即時透出色彩）</label>
           <div id="accentColorSwatches" class="grid grid-cols-4 gap-2"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">帳本名稱</label>
-            <input type="text" id="settingBrandTitle" maxlength="20" placeholder="有零錢" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-medium" />
+            <input type="text" id="settingBrandTitle" maxlength="20" placeholder="有零錢" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-medium" />
           </div>
           <div>
             <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">帳本副標</label>
-            <input type="text" id="settingBrandSubtitle" maxlength="30" placeholder="日常手帳記帳" class="atelier-input w-full px-3 py-2 rounded-xl text-xs" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">版面間距</label>
-            <select id="settingDensity" class="atelier-input w-full px-3 py-2 rounded-xl text-xs">
-              <option value="comfortable">舒適寬鬆</option>
-              <option value="compact">緊湊俐落</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">卡片圓角</label>
-            <select id="settingRadiusStyle" class="atelier-input w-full px-3 py-2 rounded-xl text-xs">
-              <option value="soft">柔和圓潤</option>
-              <option value="crisp">俐落微圓</option>
-            </select>
+            <input type="text" id="settingBrandSubtitle" maxlength="30" placeholder="日常透明玻璃記帳" class="ios-input w-full px-3 py-2 rounded-xl text-xs" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">每月支出預算 (TWD)</label>
-            <input type="number" id="settingMonthlyBudget" min="0" step="500" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+            <input type="number" id="settingMonthlyBudget" min="0" step="500" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
           </div>
           <div>
             <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">行事曆一週起始日</label>
-            <select id="settingWeekStart" class="atelier-input w-full px-3 py-2 rounded-xl text-xs">
+            <select id="settingWeekStart" class="ios-input w-full px-3 py-2 rounded-xl text-xs">
               <option value="0">週日開始</option>
               <option value="1">週一開始</option>
             </select>
@@ -586,23 +716,28 @@
 
         <div>
           <label class="block text-xs font-medium text-[var(--text-secondary)] mb-1">快捷金額按鈕（以逗號分隔）</label>
-          <input type="text" id="settingQuickAmounts" placeholder="60, 120, 250, 500" class="atelier-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+          <input type="text" id="settingQuickAmounts" placeholder="60, 120, 250, 500" class="ios-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
         </div>
 
-        <div class="pt-2 border-t border-[var(--border-hairline)] space-y-2">
+        <div class="pt-2 border-t border-[var(--glass-border)] space-y-2">
           <label class="block text-xs font-medium text-[var(--text-secondary)]">自訂對象管理（點擊 × 可移除）</label>
           <div id="customRecipientsManager" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <div class="pt-2 border-t border-[var(--border-hairline)] space-y-2">
+        <div class="pt-2 border-t border-[var(--glass-border)] space-y-2">
           <label class="block text-xs font-medium text-[var(--text-secondary)]">自訂分類管理（點擊 × 可移除）</label>
           <div id="customCategoriesManager" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <div class="pt-2 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onclick="resetAllDataToZero()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-600 text-xs font-semibold hover:bg-rose-500/25">
-            清空所有紀錄與餘額歸零
-          </button>
+        <div class="pt-2 border-t border-[var(--glass-border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('settingsModal'); openOnboardingModal(0);" class="px-3 py-2 rounded-xl ios-glass-sub text-xs font-semibold hover:opacity-80">
+              重新觀看使用教學
+            </button>
+            <button type="button" onclick="resetAllDataToZero()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-semibold hover:bg-rose-500/25">
+              清空所有紀錄
+            </button>
+          </div>
           <button type="button" onclick="saveSettingsFromModal()" class="px-5 py-2 rounded-xl accent-bg text-xs font-semibold">
             儲存設定
           </button>
@@ -611,8 +746,41 @@
     </div>
   </div>
 
+  <!-- 初次使用教學導覽 Modal -->
+  <div id="onboardingModal" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="ios-glass-modal w-full max-w-md space-y-5">
+      <div class="flex items-center justify-between">
+        <span id="onboardingStepBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold accent-soft-bg">步驟 1 / 4</span>
+        <button type="button" onclick="finishOnboarding()" class="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+          略過教學
+        </button>
+      </div>
+
+      <div class="ios-glass-sub p-5 space-y-3">
+        <div class="w-11 h-11 rounded-2xl accent-bg flex items-center justify-center">
+          <i id="onboardingIcon" data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <h3 id="onboardingTitle" class="text-base font-bold tracking-tight">歡迎使用「有零錢」</h3>
+        <p id="onboardingDesc" class="text-xs leading-relaxed text-[var(--text-secondary)]"></p>
+        <div id="onboardingTipBox" class="p-3 rounded-xl ios-glass-sub text-[11px] text-[var(--text-secondary)]"></div>
+      </div>
+
+      <div id="onboardingDots" class="flex items-center justify-center gap-1.5"></div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="onboardingPrevBtn" onclick="stepOnboarding(-1)" class="px-4 py-2.5 rounded-xl ios-glass-sub text-xs font-semibold">
+          上一步
+        </button>
+        <button type="button" id="onboardingNextBtn" onclick="stepOnboarding(1)" class="flex-1 py-2.5 rounded-xl accent-bg text-xs font-bold">
+          下一步
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'pocket_change_atelier_v3';
+    const STORAGE_KEY = 'pocket_change_ios_glass_v1';
+    const ONBOARDING_FLAG_KEY = 'pocket_change_onboarding_seen_v1';
     const DEFAULT_CATEGORY_IDS = new Set([
       'c_food', 'c_drink', 'c_traffic', 'c_shop', 'c_home', 'c_fun',
       'c_health', 'c_other_exp', 'c_salary', 'c_bonus', 'c_invest', 'c_other_inc'
@@ -620,17 +788,44 @@
     const DEFAULT_RECIPIENTS = new Set(['自己', '家人', '朋友', '伴侶', '公司']);
 
     const ACCENT_PALETTES = [
-      { id: 'ink', name: '職人墨黑', hex: '#1c1917', soft: 'rgba(28, 25, 23, 0.09)' },
-      { id: 'amber', name: '焦糖琥珀', hex: '#b45309', soft: 'rgba(180, 83, 9, 0.12)' },
-      { id: 'matcha', name: '抹茶青瓷', hex: '#2f6f54', soft: 'rgba(47, 111, 84, 0.12)' },
-      { id: 'slateBlue', name: '霧霾藍灰', hex: '#47627c', soft: 'rgba(71, 98, 124, 0.12)' },
-      { id: 'hojicha', name: '焙茶拿鐵', hex: '#7c5236', soft: 'rgba(124, 82, 54, 0.12)' },
-      { id: 'plum', name: '暮色梅子', hex: '#6d4568', soft: 'rgba(109, 69, 104, 0.12)' },
-      { id: 'mustard', name: '古著芥末', hex: '#8f6b18', soft: 'rgba(143, 107, 24, 0.12)' },
-      { id: 'terracotta', name: '陶土磚紅', hex: '#b04835', soft: 'rgba(176, 72, 53, 0.12)' }
+      { id: 'iosBlue', name: '晴空藍玻', hex: '#007aff', soft: 'rgba(0, 122, 255, 0.15)', glow: 'rgba(0, 122, 255, 0.28)' },
+      { id: 'indigo', name: '極光靛紫', hex: '#5856d6', soft: 'rgba(88, 86, 214, 0.15)', glow: 'rgba(88, 86, 214, 0.28)' },
+      { id: 'mint', name: '薄荷冰晶', hex: '#0d9488', soft: 'rgba(13, 148, 136, 0.15)', glow: 'rgba(13, 148, 136, 0.26)' },
+      { id: 'rose', name: '櫻花透粉', hex: '#e11d48', soft: 'rgba(225, 29, 72, 0.14)', glow: 'rgba(225, 29, 72, 0.24)' },
+      { id: 'amber', name: '琥珀暖光', hex: '#d97706', soft: 'rgba(217, 119, 6, 0.15)', glow: 'rgba(217, 119, 6, 0.25)' },
+      { id: 'cyan', name: '冰川青藍', hex: '#0284c7', soft: 'rgba(2, 132, 199, 0.15)', glow: 'rgba(2, 132, 199, 0.26)' },
+      { id: 'emerald', name: '翡翠透綠', hex: '#16a34a', soft: 'rgba(22, 163, 74, 0.15)', glow: 'rgba(22, 163, 74, 0.25)' },
+      { id: 'graphite', name: '鈦金石墨', hex: '#334155', soft: 'rgba(51, 65, 85, 0.15)', glow: 'rgba(100, 116, 139, 0.26)' }
     ];
 
-    const PIE_COLORS = ['#1c1917', '#b45309', '#2f6f54', '#47627c', '#7c5236', '#6d4568', '#8f6b18', '#b04835'];
+    const ONBOARDING_STEPS = [
+      {
+        icon: 'sparkles',
+        title: '第一步：iOS 液態透明玻璃介面',
+        desc: '所有卡片、行事曆與底部導覽都採用高通透毛玻璃設計，背景會透出柔和光暈；你可以在右上角設定自由更換玻璃光暈色調或切換深色玻璃模式。',
+        tip: '深色模式下會變成沉穩的夜空極光毛玻璃質感。'
+      },
+      {
+        icon: 'calculator',
+        title: '第二步：底部「+ 記帳」與內建計算機',
+        desc: '點擊右下角「+ 記帳」即可從底部滑出透明記帳面板，內建計算機數字鍵盤，買便當加飲料直接按 120 + 65 = 就能算出總額。',
+        tip: '支援支出、收入、帳戶轉帳與代墊分帳追蹤。'
+      },
+      {
+        icon: 'edit-3',
+        title: '第三步：點擊明細可直接編輯修改',
+        desc: '在行事曆點擊任一日期查看當日花費，如果金額或分類記錯，直接點該筆明細就能重新編輯並自動校正帳戶餘額！',
+        tip: '左右滑動月曆可快速切換不同月份。'
+      },
+      {
+        icon: 'wallet',
+        title: '第四步：多帳戶與存錢目標管理',
+        desc: '上方可自由新增或刪除現金、行動支付與銀行帳戶，也能在「目標」分頁替旅行或預備金累積進度。',
+        tip: '隨時想重看教學，點右上角的「?」圖示即可開啟。'
+      }
+    ];
+
+    const PIE_COLORS = ['#007aff', '#5856d6', '#0d9488', '#e11d48', '#d97706', '#0284c7', '#16a34a', '#64748b'];
 
     function formatLocalDate(dateObj = new Date()) {
       const y = dateObj.getFullYear();
@@ -642,11 +837,9 @@
     function getDefaultState() {
       return {
         darkMode: false,
-        accentId: 'ink',
+        accentId: 'iosBlue',
         brandTitle: '有零錢',
-        brandSubtitle: '日常手帳記帳',
-        density: 'comfortable',
-        radiusStyle: 'soft',
+        brandSubtitle: '日常透明玻璃記帳',
         hideBalance: false,
         monthlyBudget: 15000,
         weekStart: 0,
@@ -673,7 +866,8 @@
         recipients: ['自己', '家人', '朋友', '伴侶', '公司'],
         transactions: [],
         goals: [],
-        lastSnapshot: null
+        lastSnapshot: null,
+        onboardingDone: false
       };
     }
 
@@ -687,16 +881,29 @@
     let calMonth = new Date().getMonth();
     let showAllDates = false;
     let pieMode = 'category';
+    let onboardingStepIndex = 0;
+    let editingTxId = null;
+
+    let calcCurrentInput = '0';
+    let calcAccumulator = null;
+    let calcPendingOp = null;
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
+        const seenOnboarding = localStorage.getItem(ONBOARDING_FLAG_KEY) === '1';
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pocket_change_atelier_v4') || localStorage.getItem('pocket_change_atelier_v3');
+        if (!raw) {
+          const fresh = getDefaultState();
+          fresh.onboardingDone = seenOnboarding;
+          return fresh;
+        }
         const parsed = JSON.parse(raw);
         const def = getDefaultState();
         return {
           ...def,
           ...parsed,
+          accentId: ACCENT_PALETTES.some(p => p.id === parsed.accentId) ? parsed.accentId : 'iosBlue',
+          onboardingDone: Boolean(parsed.onboardingDone || seenOnboarding),
           wallets: Array.isArray(parsed.wallets) && parsed.wallets.length ? parsed.wallets : def.wallets,
           categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : def.categories,
           recipients: Array.isArray(parsed.recipients) && parsed.recipients.length ? parsed.recipients : def.recipients,
@@ -757,20 +964,14 @@
       else htmlEl.classList.remove('dark-theme');
 
       const palette = ACCENT_PALETTES.find(p => p.id === state.accentId) || ACCENT_PALETTES[0];
-      htmlEl.setAttribute('data-accent', palette.id);
       htmlEl.style.setProperty('--accent-main', palette.hex);
       htmlEl.style.setProperty('--accent-soft', palette.soft);
-
-      const isCompact = state.density === 'compact';
-      const isCrisp = state.radiusStyle === 'crisp';
-      htmlEl.style.setProperty('--card-padding', isCompact ? '0.95rem' : '1.25rem');
-      htmlEl.style.setProperty('--card-radius', isCrisp ? '0.875rem' : '1.5rem');
-      htmlEl.style.setProperty('--sub-radius', isCrisp ? '0.625rem' : '1rem');
+      htmlEl.style.setProperty('--accent-glow', palette.glow);
 
       const titleEl = document.getElementById('headerBrandTitle');
       const subEl = document.getElementById('headerBrandSubtitle');
       if (titleEl) titleEl.textContent = state.brandTitle || '有零錢';
-      if (subEl) subEl.textContent = state.brandSubtitle || '日常手帳記帳';
+      if (subEl) subEl.textContent = state.brandSubtitle || '日常透明玻璃記帳';
 
       const themeIcon = document.getElementById('themeIcon');
       if (themeIcon) themeIcon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
@@ -810,6 +1011,135 @@
       refreshIcons();
     }
 
+    /* ================= 計算機鍵盤 ================= */
+    function syncCalcDisplay() {
+      const val = Math.max(0, Math.round(Number(calcCurrentInput) || 0));
+      document.getElementById('txAmount').value = val;
+      document.getElementById('txAmountDisplay').value = val.toLocaleString('zh-TW');
+      const previewEl = document.getElementById('calcExpressionPreview');
+      if (previewEl) {
+        if (calcAccumulator !== null && calcPendingOp) {
+          previewEl.textContent = `${calcAccumulator.toLocaleString('zh-TW')} ${calcPendingOp} ${val.toLocaleString('zh-TW')}`;
+        } else {
+          previewEl.textContent = '輸入數字或按 + / - 累加';
+        }
+      }
+      updateSplitPreview();
+    }
+
+    function calcPress(digitStr) {
+      if (calcCurrentInput === '0') {
+        calcCurrentInput = digitStr === '00' ? '0' : digitStr;
+      } else if (calcCurrentInput.length < 9) {
+        calcCurrentInput += digitStr;
+      }
+      syncCalcDisplay();
+    }
+
+    function calcBackspace() {
+      if (calcCurrentInput.length <= 1) calcCurrentInput = '0';
+      else calcCurrentInput = calcCurrentInput.slice(0, -1);
+      syncCalcDisplay();
+    }
+
+    function calcClear() {
+      calcCurrentInput = '0';
+      calcAccumulator = null;
+      calcPendingOp = null;
+      syncCalcDisplay();
+    }
+
+    function calcOp(op) {
+      const curVal = Number(calcCurrentInput) || 0;
+      if (calcAccumulator !== null && calcPendingOp) {
+        calcAccumulator = calcPendingOp === '+' ? calcAccumulator + curVal : Math.max(0, calcAccumulator - curVal);
+      } else {
+        calcAccumulator = curVal;
+      }
+      calcPendingOp = op;
+      calcCurrentInput = '0';
+      syncCalcDisplay();
+    }
+
+    function calcEquals() {
+      if (calcAccumulator === null || !calcPendingOp) return;
+      const curVal = Number(calcCurrentInput) || 0;
+      const res = calcPendingOp === '+' ? calcAccumulator + curVal : Math.max(0, calcAccumulator - curVal);
+      calcCurrentInput = String(Math.round(res));
+      calcAccumulator = null;
+      calcPendingOp = null;
+      syncCalcDisplay();
+    }
+
+    function addQuickAmount(amt) {
+      if (calcPendingOp) calcEquals();
+      const cur = Number(calcCurrentInput) || 0;
+      calcCurrentInput = String(cur + amt);
+      syncCalcDisplay();
+    }
+
+    function toggleCalcKeypad() {
+      document.getElementById('calcKeypadBox')?.classList.toggle('hidden');
+    }
+
+    function openCalcKeypad() {
+      document.getElementById('calcKeypadBox')?.classList.remove('hidden');
+    }
+
+    /* ================= 抽屜開啟（新增 / 編輯） ================= */
+    function openTxDrawer(editTx = null) {
+      editingTxId = editTx ? editTx.id : null;
+      document.getElementById('txDrawerTitle').textContent = editTx ? '編輯這筆紀錄' : '快速記一筆';
+      document.getElementById('txSubmitBtn').textContent = editTx ? '更新紀錄' : '儲存這筆紀錄';
+
+      calcAccumulator = null;
+      calcPendingOp = null;
+
+      if (editTx) {
+        document.getElementById('txDate').value = editTx.date || selectedDateStr;
+        calcCurrentInput = String(Math.round(Number(editTx.amount) || 0));
+        document.getElementById('txNote').value = editTx.note || '';
+        setTxType(editTx.type || 'expense');
+
+        if (editTx.type === 'transfer') {
+          document.getElementById('txFromWallet').value = editTx.fromWalletId;
+          document.getElementById('txToWallet').value = editTx.toWalletId;
+        } else {
+          document.getElementById('txWallet').value = editTx.walletId;
+          selectedCategoryId = editTx.categoryId || selectedCategoryId;
+          selectedRecipient = editTx.recipient || '自己';
+          renderCategoryPills();
+          renderRecipientPills();
+
+          const hasSplit = Boolean(editTx.split);
+          document.getElementById('txSplitEnabled').checked = hasSplit;
+          document.getElementById('splitOptionsPanel').classList.toggle('hidden', !hasSplit);
+          if (hasSplit) {
+            document.getElementById('txSplitMode').value = 'custom';
+            document.getElementById('txSplitOwedInput').value = Number(editTx.split.owedAmount) || 0;
+            document.getElementById('txSplitCounterparty').value = editTx.split.counterparty || '';
+          }
+        }
+      } else {
+        document.getElementById('txDate').value = selectedDateStr;
+        calcCurrentInput = '0';
+        document.getElementById('txNote').value = '';
+        document.getElementById('txSplitEnabled').checked = false;
+        document.getElementById('splitOptionsPanel').classList.add('hidden');
+        document.getElementById('txSplitCounterparty').value = '';
+        setTxType(currentTxType);
+      }
+
+      syncCalcDisplay();
+      document.getElementById('txDrawerModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeTxDrawer() {
+      editingTxId = null;
+      document.getElementById('txDrawerModal').classList.add('hidden');
+    }
+
     function setTxType(type) {
       currentTxType = type;
       ['expense', 'income', 'transfer'].forEach(t => {
@@ -841,19 +1171,11 @@
     function renderQuickAmounts() {
       const row = document.getElementById('quickAmountsRow');
       if (!row) return;
-      row.innerHTML = state.quickAmounts.map(amt => `
-        <button type="button" onclick="addQuickAmount(${Number(amt)})" class="px-2.5 py-1 rounded-xl atelier-sub text-xs font-semibold tabular-nums hover:opacity-80 transition">
+      row.innerHTML = state.quickAmounts.slice(0, 3).map(amt => `
+        <button type="button" onclick="addQuickAmount(${Number(amt)})" class="px-2 py-0.5 rounded-lg ios-glass-sub text-[11px] font-bold tabular-nums hover:opacity-80">
           +${Number(amt)}
         </button>
       `).join('');
-    }
-
-    function addQuickAmount(amt) {
-      const input = document.getElementById('txAmount');
-      if (!input) return;
-      const cur = Number(input.value) || 0;
-      input.value = cur + amt;
-      updateSplitPreview();
     }
 
     function populateWalletSelects() {
@@ -895,7 +1217,7 @@
       box.innerHTML = list.map(cat => {
         const active = cat.id === selectedCategoryId;
         return `
-          <button type="button" onclick="selectCategory('${escapeHtml(cat.id)}')" class="flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[11px] font-medium border transition ${active ? 'accent-bg accent-ring' : 'atelier-sub'}">
+          <button type="button" onclick="selectCategory('${escapeHtml(cat.id)}')" class="flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-[11px] font-medium border transition ${active ? 'accent-bg accent-ring' : 'ios-glass-sub'}">
             <i data-lucide="${escapeHtml(cat.icon || 'tag')}" class="w-3.5 h-3.5"></i>
             <span class="truncate max-w-full">${escapeHtml(cat.name)}</span>
           </button>
@@ -915,7 +1237,7 @@
       box.innerHTML = state.recipients.map(name => {
         const active = name === selectedRecipient;
         return `
-          <button type="button" onclick="selectRecipient('${escapeHtml(name)}')" class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${active ? 'accent-bg accent-ring' : 'atelier-sub'}">
+          <button type="button" onclick="selectRecipient('${escapeHtml(name)}')" class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${active ? 'accent-bg accent-ring' : 'ios-glass-sub'}">
             ${escapeHtml(name)}
           </button>
         `;
@@ -976,8 +1298,30 @@
       preview.textContent = `你的實付負擔 $${myShare.toLocaleString('zh-TW')} · 對方待收回 $${owed.toLocaleString('zh-TW')}`;
     }
 
-    function handleCreateTransaction(e) {
+    function revertTxEffect(tx) {
+      if (!tx) return;
+      if (tx.type === 'transfer') {
+        const fromW = state.wallets.find(w => w.id === tx.fromWalletId);
+        const toW = state.wallets.find(w => w.id === tx.toWalletId);
+        if (fromW) fromW.balance = (Number(fromW.balance) || 0) + (Number(tx.amount) || 0);
+        if (toW) toW.balance = (Number(toW.balance) || 0) - (Number(tx.amount) || 0);
+      } else if (tx.type === 'expense') {
+        const w = state.wallets.find(item => item.id === tx.walletId);
+        if (w) {
+          let refund = Number(tx.amount) || 0;
+          if (tx.split && tx.split.settled) refund -= Number(tx.split.owedAmount) || 0;
+          w.balance = (Number(w.balance) || 0) + refund;
+        }
+      } else if (tx.type === 'income') {
+        const w = state.wallets.find(item => item.id === tx.walletId);
+        if (w) w.balance = (Number(w.balance) || 0) - (Number(tx.amount) || 0);
+      }
+    }
+
+    function handleSaveTransaction(e) {
       e.preventDefault();
+      if (calcPendingOp) calcEquals();
+
       const dateStr = document.getElementById('txDate').value || formatLocalDate();
       const amount = Math.round(Number(document.getElementById('txAmount').value) || 0);
       const note = (document.getElementById('txNote').value || '').trim();
@@ -991,7 +1335,18 @@
         transactions: JSON.parse(JSON.stringify(state.transactions))
       };
 
-      const txId = `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      let existingSettled = false;
+      if (editingTxId) {
+        const oldIdx = state.transactions.findIndex(t => t.id === editingTxId);
+        if (oldIdx !== -1) {
+          const oldTx = state.transactions[oldIdx];
+          existingSettled = Boolean(oldTx.split && oldTx.split.settled);
+          revertTxEffect(oldTx);
+          state.transactions.splice(oldIdx, 1);
+        }
+      }
+
+      const txId = editingTxId || `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
       if (currentTxType === 'transfer') {
         const fromId = document.getElementById('txFromWallet').value;
@@ -1016,7 +1371,6 @@
           toWalletId: toId,
           note: note || `${fromW.name} ➔ ${toW.name}`
         });
-        showToast(`已轉帳 $${amount.toLocaleString('zh-TW')}`);
       } else {
         const walletId = document.getElementById('txWallet').value;
         const wallet = state.wallets.find(w => w.id === walletId);
@@ -1027,6 +1381,10 @@
           const splitEnabled = document.getElementById('txSplitEnabled').checked;
           const { myShare, owed } = computeSplitAmounts();
           const counterparty = (document.getElementById('txSplitCounterparty').value || '').trim() || selectedRecipient || '朋友';
+
+          if (splitEnabled && owed > 0 && existingSettled) {
+            wallet.balance += owed;
+          }
 
           state.transactions.unshift({
             id: txId,
@@ -1041,11 +1399,10 @@
             split: splitEnabled && owed > 0 ? {
               counterparty,
               owedAmount: owed,
-              settled: false,
-              settledWalletId: null
+              settled: existingSettled,
+              settledWalletId: existingSettled ? wallet.id : null
             } : null
           });
-          showToast(splitEnabled && owed > 0 ? `已記錄代墊 $${amount.toLocaleString('zh-TW')}（待收 $${owed.toLocaleString('zh-TW')}）` : `已記錄支出 $${amount.toLocaleString('zh-TW')}`);
         } else {
           wallet.balance = (Number(wallet.balance) || 0) + amount;
           state.transactions.unshift({
@@ -1059,19 +1416,14 @@
             recipient: '自己',
             note
           });
-          showToast(`已記錄收入 $${amount.toLocaleString('zh-TW')}`);
         }
       }
 
-      document.getElementById('txAmount').value = '';
-      document.getElementById('txNote').value = '';
-      document.getElementById('txSplitEnabled').checked = false;
-      document.getElementById('splitOptionsPanel').classList.add('hidden');
-      document.getElementById('txSplitCounterparty').value = '';
       selectedDateStr = dateStr;
-
       saveState();
+      closeTxDrawer();
       renderAll();
+      showToast(editingTxId ? '已更新這筆紀錄' : `已儲存 $${amount.toLocaleString('zh-TW')}`);
     }
 
     function settleSplitTransaction(txId) {
@@ -1087,33 +1439,14 @@
 
       saveState();
       renderAll();
-      showToast(`已收回「${tx.split.counterparty}」$${settledAmt.toLocaleString('zh-TW')} 至 ${targetWallet.name}`);
+      showToast(`已收回「${tx.split.counterparty}」$${settledAmt.toLocaleString('zh-TW')}`);
     }
 
-    function deleteTransaction(txId) {
+    function deleteTransaction(txId, event) {
+      if (event) event.stopPropagation();
       const idx = state.transactions.findIndex(t => t.id === txId);
       if (idx === -1) return;
-      const tx = state.transactions[idx];
-
-      if (tx.type === 'transfer') {
-        const fromW = state.wallets.find(w => w.id === tx.fromWalletId);
-        const toW = state.wallets.find(w => w.id === tx.toWalletId);
-        if (fromW) fromW.balance = (Number(fromW.balance) || 0) + (Number(tx.amount) || 0);
-        if (toW) toW.balance = (Number(toW.balance) || 0) - (Number(tx.amount) || 0);
-      } else if (tx.type === 'expense') {
-        const w = state.wallets.find(item => item.id === tx.walletId);
-        if (w) {
-          let refund = Number(tx.amount) || 0;
-          if (tx.split && tx.split.settled) {
-            refund -= Number(tx.split.owedAmount) || 0;
-          }
-          w.balance = (Number(w.balance) || 0) + refund;
-        }
-      } else if (tx.type === 'income') {
-        const w = state.wallets.find(item => item.id === tx.walletId);
-        if (w) w.balance = (Number(w.balance) || 0) - (Number(tx.amount) || 0);
-      }
-
+      revertTxEffect(state.transactions[idx]);
       state.transactions.splice(idx, 1);
       saveState();
       renderAll();
@@ -1160,14 +1493,14 @@
       const listEl = document.getElementById('walletListContainer');
       if (listEl) {
         listEl.innerHTML = state.wallets.map(w => `
-          <div class="atelier-asset-item p-3 flex items-start justify-between gap-2">
+          <div class="ios-glass-sub p-3 flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <p class="text-[11px] text-stone-400 truncate">${escapeHtml(w.type || '帳戶')}</p>
-              <p class="text-xs font-semibold text-stone-100 truncate mt-0.5">${escapeHtml(w.name)}</p>
-              <p class="text-sm font-bold tabular-nums text-white mt-1">${formatCurrency(w.balance)}</p>
+              <p class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(w.type || '帳戶')}</p>
+              <p class="text-xs font-semibold truncate mt-0.5">${escapeHtml(w.name)}</p>
+              <p class="text-sm font-bold tabular-nums mt-1">${formatCurrency(w.balance)}</p>
             </div>
             ${canDelete ? `
-              <button type="button" onclick="deleteWallet('${escapeHtml(w.id)}')" title="刪除帳戶" class="p-1 rounded-lg text-stone-400 hover:text-rose-300 hover:bg-white/10 transition shrink-0">
+              <button type="button" onclick="deleteWallet('${escapeHtml(w.id)}')" title="刪除帳戶" class="p-1 rounded-lg text-[var(--text-muted)] hover:text-rose-500 transition shrink-0">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             ` : ''}
@@ -1188,11 +1521,8 @@
           pendingItems.push({ ...tx, owed });
         }
         if (!String(tx.date || '').startsWith(monthPrefix)) return;
-        if (tx.type === 'expense') {
-          mExp += Number(tx.myShare ?? tx.amount) || 0;
-        } else if (tx.type === 'income') {
-          mInc += Number(tx.amount) || 0;
-        }
+        if (tx.type === 'expense') mExp += Number(tx.myShare ?? tx.amount) || 0;
+        else if (tx.type === 'income') mInc += Number(tx.amount) || 0;
       });
 
       document.getElementById('monthExpenseDisplay').textContent = formatCurrency(mExp);
@@ -1205,7 +1535,7 @@
           pendingBox.innerHTML = `<p class="text-[11px] text-[var(--text-muted)]">目前沒有未結清的代墊分帳。</p>`;
         } else {
           pendingBox.innerHTML = pendingItems.map(item => `
-            <div class="flex items-center justify-between gap-2 text-xs py-1 border-t border-[var(--border-hairline)] first:border-t-0">
+            <div class="flex items-center justify-between gap-2 text-xs py-1 border-t border-[var(--glass-border)] first:border-t-0">
               <div class="truncate">
                 <span class="font-semibold">${escapeHtml(item.split.counterparty)}</span>
                 <span class="text-[var(--text-muted)] ml-1">${escapeHtml(item.note || '代墊')}</span>
@@ -1261,14 +1591,14 @@
         const stat = dayStats[dStr];
 
         cells.push(`
-          <button type="button" onclick="selectCalendarDate('${dStr}')" class="h-14 p-1.5 rounded-xl flex flex-col justify-between text-left border transition ${isSelected ? 'accent-bg accent-ring' : 'atelier-sub hover:opacity-85'}">
+          <button type="button" onclick="selectCalendarDate('${dStr}')" class="h-14 p-1.5 rounded-xl flex flex-col justify-between text-left border transition ${isSelected ? 'accent-bg accent-ring' : 'ios-glass-sub hover:opacity-85'}">
             <div class="flex items-center justify-between w-full">
               <span class="text-xs font-semibold tabular-nums">${day}</span>
               ${isToday && !isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-main)]"></span>' : ''}
             </div>
             <div class="leading-tight truncate tabular-nums text-[10px]">
-              ${stat && stat.exp > 0 ? `<div class="${isSelected ? 'text-rose-200' : 'text-rose-600'} font-semibold">-${Math.round(stat.exp)}</div>` : ''}
-              ${stat && stat.inc > 0 ? `<div class="${isSelected ? 'text-emerald-200' : 'text-emerald-600'} font-semibold">+${Math.round(stat.inc)}</div>` : ''}
+              ${stat && stat.exp > 0 ? `<div class="${isSelected ? 'text-rose-100' : 'text-rose-500'} font-semibold">-${Math.round(stat.exp)}</div>` : ''}
+              ${stat && stat.inc > 0 ? `<div class="${isSelected ? 'text-emerald-100' : 'text-emerald-500'} font-semibold">+${Math.round(stat.inc)}</div>` : ''}
             </div>
           </button>
         `);
@@ -1280,7 +1610,6 @@
     function selectCalendarDate(dStr) {
       showAllDates = false;
       selectedDateStr = dStr;
-      document.getElementById('txDate').value = dStr;
       renderCalendar();
       renderLedgerList();
     }
@@ -1298,7 +1627,6 @@
       calMonth = now.getMonth();
       showAllDates = false;
       selectedDateStr = formatLocalDate(now);
-      document.getElementById('txDate').value = selectedDateStr;
       renderCalendar();
       renderLedgerList();
     }
@@ -1307,6 +1635,11 @@
       showAllDates = !showAllDates;
       renderCalendar();
       renderLedgerList();
+    }
+
+    function openEditTxById(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (tx) openTxDrawer(tx);
     }
 
     function renderLedgerList() {
@@ -1331,7 +1664,16 @@
       if (!box) return;
 
       if (!filtered.length) {
-        box.innerHTML = `<p class="text-xs text-[var(--text-muted)] py-6 text-center">這個時段目前沒有紀錄。</p>`;
+        box.innerHTML = `
+          <div class="py-8 text-center space-y-2">
+            <p class="text-xs text-[var(--text-muted)]">這個時段目前沒有紀錄。</p>
+            <button type="button" onclick="openTxDrawer()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl accent-soft-bg text-xs font-semibold">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              立即記一筆
+            </button>
+          </div>
+        `;
+        refreshIcons();
         return;
       }
 
@@ -1340,17 +1682,17 @@
           const fromName = state.wallets.find(w => w.id === tx.fromWalletId)?.name || '帳戶';
           const toName = state.wallets.find(w => w.id === tx.toWalletId)?.name || '帳戶';
           return `
-            <div class="atelier-sub p-3 flex items-center justify-between gap-3">
+            <div onclick="openEditTxById('${escapeHtml(tx.id)}')" class="ios-glass-sub p-3 flex items-center justify-between gap-3 cursor-pointer hover:opacity-90 transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold accent-soft-bg">轉帳 · 不計入收支</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold accent-soft-bg">轉帳</span>
                   <span class="text-xs font-bold truncate">${escapeHtml(fromName)} ➔ ${escapeHtml(toName)}</span>
                 </div>
                 <p class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">${escapeHtml(tx.date)} ${tx.note ? '· ' + escapeHtml(tx.note) : ''}</p>
               </div>
-              <div class="flex items-center gap-2.5 shrink-0">
+              <div class="flex items-center gap-2 shrink-0">
                 <span class="text-sm font-bold tabular-nums">${formatCurrency(tx.amount)}</span>
-                <button type="button" onclick="deleteTransaction('${escapeHtml(tx.id)}')" title="刪除" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-600">
+                <button type="button" onclick="deleteTransaction('${escapeHtml(tx.id)}', event)" title="刪除" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-500">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1362,22 +1704,22 @@
         const wallet = state.wallets.find(w => w.id === tx.walletId);
         const isExp = tx.type === 'expense';
         const splitTag = tx.split
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${tx.split.settled ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700'}">${tx.split.settled ? '分帳已結清' : `待收 $${Number(tx.split.owedAmount || 0).toLocaleString('zh-TW')}`}</span>`
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${tx.split.settled ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">${tx.split.settled ? '分帳已結清' : `待收 $${Number(tx.split.owedAmount || 0).toLocaleString('zh-TW')}`}</span>`
           : '';
 
         return `
-          <div class="atelier-sub p-3 flex items-center justify-between gap-3">
+          <div onclick="openEditTxById('${escapeHtml(tx.id)}')" class="ios-glass-sub p-3 flex items-center justify-between gap-3 cursor-pointer hover:opacity-90 transition">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-xs font-bold">${escapeHtml(cat?.name || (isExp ? '支出' : '收入'))}</span>
-                ${isExp && tx.recipient ? `<span class="text-[11px] text-[var(--text-muted)]">· 對象：${escapeHtml(tx.recipient)}</span>` : ''}
+                ${isExp && tx.recipient ? `<span class="text-[11px] text-[var(--text-muted)]">· ${escapeHtml(tx.recipient)}</span>` : ''}
                 ${splitTag}
               </div>
               <p class="text-[11px] text-[var(--text-muted)] truncate mt-0.5">${escapeHtml(tx.date)} · ${escapeHtml(wallet?.name || '')}${tx.note ? ' · ' + escapeHtml(tx.note) : ''}</p>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <span class="text-sm font-bold tabular-nums ${isExp ? 'text-rose-600' : 'text-emerald-600'}">${isExp ? '-' : '+'}${formatCurrency(tx.amount)}</span>
-              <button type="button" onclick="deleteTransaction('${escapeHtml(tx.id)}')" title="刪除" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-600">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold tabular-nums ${isExp ? 'text-rose-500' : 'text-emerald-500'}">${isExp ? '-' : '+'}${formatCurrency(tx.amount)}</span>
+              <button type="button" onclick="deleteTransaction('${escapeHtml(tx.id)}', event)" title="刪除" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-500">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -1515,13 +1857,13 @@
       box.innerHTML = state.goals.map(g => {
         const pct = Math.min(100, Math.round(((Number(g.saved) || 0) / Math.max(1, Number(g.target) || 1)) * 100));
         return `
-          <div class="atelier-sub p-4 space-y-3">
+          <div class="ios-glass-sub p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="text-sm font-bold">${escapeHtml(g.title)}</h3>
                 <p class="text-xs text-[var(--text-muted)] tabular-nums mt-0.5">${formatCurrency(g.saved)} / ${formatCurrency(g.target)} (${pct}%)</p>
               </div>
-              <button type="button" onclick="deleteGoal('${escapeHtml(g.id)}')" class="p-1 text-[var(--text-muted)] hover:text-rose-600">
+              <button type="button" onclick="deleteGoal('${escapeHtml(g.id)}')" class="p-1 text-[var(--text-muted)] hover:text-rose-500">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -1529,8 +1871,8 @@
               <div class="h-full accent-bg transition-all" style="width: ${pct}%"></div>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="contributeGoal('${escapeHtml(g.id)}', 500)" class="px-2.5 py-1 rounded-xl atelier-card text-xs font-semibold tabular-nums">+500</button>
-              <button type="button" onclick="contributeGoal('${escapeHtml(g.id)}', 1000)" class="px-2.5 py-1 rounded-xl atelier-card text-xs font-semibold tabular-nums">+1,000</button>
+              <button type="button" onclick="contributeGoal('${escapeHtml(g.id)}', 500)" class="px-2.5 py-1 rounded-xl ios-glass-sub text-xs font-semibold tabular-nums">+500</button>
+              <button type="button" onclick="contributeGoal('${escapeHtml(g.id)}', 1000)" class="px-2.5 py-1 rounded-xl ios-glass-sub text-xs font-semibold tabular-nums">+1,000</button>
             </div>
           </div>
         `;
@@ -1598,9 +1940,9 @@
       box.innerHTML = ACCENT_PALETTES.map(p => {
         const selected = state.accentId === p.id;
         return `
-          <button type="button" onclick="previewAccentColor('${p.id}')" class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border transition ${selected ? 'accent-ring' : 'atelier-sub'}">
-            <span class="w-5 h-5 rounded-full border border-black/10" style="background:${p.hex}"></span>
-            <span class="text-[11px] font-semibold ${p.id === 'ink' ? 'swatch-label-ink' : ''}">${p.name}</span>
+          <button type="button" onclick="previewAccentColor('${p.id}')" class="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border transition ${selected ? 'accent-ring' : 'ios-glass-sub'}">
+            <span class="w-5 h-5 rounded-full border border-white/40 shadow-xs" style="background:${p.hex}"></span>
+            <span class="text-[11px] font-semibold">${p.name}</span>
           </button>
         `;
       }).join('');
@@ -1608,6 +1950,7 @@
 
     function previewAccentColor(accentId) {
       state.accentId = accentId;
+      saveState();
       applyThemeAndAccent();
       renderAccentColorSwatches();
       refreshIcons();
@@ -1619,7 +1962,7 @@
       if (recBox) {
         recBox.innerHTML = customRecs.length
           ? customRecs.map(name => `
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl atelier-sub text-[11px] font-medium">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl ios-glass-sub text-[11px] font-medium">
                 ${escapeHtml(name)}
                 <button type="button" onclick="removeCustomRecipient('${escapeHtml(name)}')" class="text-[var(--text-muted)] hover:text-rose-500">×</button>
               </span>
@@ -1632,7 +1975,7 @@
       if (catBox) {
         catBox.innerHTML = customCats.length
           ? customCats.map(cat => `
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl atelier-sub text-[11px] font-medium">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl ios-glass-sub text-[11px] font-medium">
                 ${escapeHtml(cat.name)}
                 <button type="button" onclick="removeCustomCategory('${escapeHtml(cat.id)}')" class="text-[var(--text-muted)] hover:text-rose-500">×</button>
               </span>
@@ -1666,9 +2009,7 @@
 
     function openSettingsModal() {
       document.getElementById('settingBrandTitle').value = state.brandTitle || '有零錢';
-      document.getElementById('settingBrandSubtitle').value = state.brandSubtitle || '日常手帳記帳';
-      document.getElementById('settingDensity').value = state.density || 'comfortable';
-      document.getElementById('settingRadiusStyle').value = state.radiusStyle || 'soft';
+      document.getElementById('settingBrandSubtitle').value = state.brandSubtitle || '日常透明玻璃記帳';
       document.getElementById('settingMonthlyBudget').value = state.monthlyBudget;
       document.getElementById('settingWeekStart').value = String(state.weekStart);
       document.getElementById('settingQuickAmounts').value = state.quickAmounts.join(', ');
@@ -1680,9 +2021,7 @@
 
     function saveSettingsFromModal() {
       const titleVal = (document.getElementById('settingBrandTitle').value || '').trim() || '有零錢';
-      const subVal = (document.getElementById('settingBrandSubtitle').value || '').trim() || '日常手帳記帳';
-      const densityVal = document.getElementById('settingDensity').value === 'compact' ? 'compact' : 'comfortable';
-      const radiusVal = document.getElementById('settingRadiusStyle').value === 'crisp' ? 'crisp' : 'soft';
+      const subVal = (document.getElementById('settingBrandSubtitle').value || '').trim() || '日常透明玻璃記帳';
       const budgetVal = Math.max(0, Math.round(Number(document.getElementById('settingMonthlyBudget').value) || 0));
       const weekStartVal = Number(document.getElementById('settingWeekStart').value) === 1 ? 1 : 0;
       const quickRaw = document.getElementById('settingQuickAmounts').value;
@@ -1693,8 +2032,6 @@
 
       state.brandTitle = titleVal;
       state.brandSubtitle = subVal;
-      state.density = densityVal;
-      state.radiusStyle = radiusVal;
       state.monthlyBudget = budgetVal;
       state.weekStart = weekStartVal;
       if (parsedQuick.length) state.quickAmounts = parsedQuick;
@@ -1719,6 +2056,66 @@
 
     function closeModal(modalId) {
       document.getElementById(modalId)?.classList.add('hidden');
+    }
+
+    function openOnboardingModal(startIndex = 0) {
+      onboardingStepIndex = Math.max(0, Math.min(ONBOARDING_STEPS.length - 1, startIndex));
+      renderOnboardingStep();
+      document.getElementById('onboardingModal')?.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function renderOnboardingStep() {
+      const step = ONBOARDING_STEPS[onboardingStepIndex];
+      if (!step) return;
+
+      document.getElementById('onboardingStepBadge').textContent = `步驟 ${onboardingStepIndex + 1} / ${ONBOARDING_STEPS.length}`;
+      document.getElementById('onboardingTitle').textContent = step.title;
+      document.getElementById('onboardingDesc').textContent = step.desc;
+      document.getElementById('onboardingTipBox').textContent = step.tip;
+
+      const iconEl = document.getElementById('onboardingIcon');
+      if (iconEl) iconEl.setAttribute('data-lucide', step.icon);
+
+      const dotsEl = document.getElementById('onboardingDots');
+      if (dotsEl) {
+        dotsEl.innerHTML = ONBOARDING_STEPS.map((_, idx) => `
+          <button type="button" onclick="openOnboardingModal(${idx})" class="h-2 rounded-full transition-all ${idx === onboardingStepIndex ? 'w-6 accent-bg' : 'w-2 bg-slate-400/40'}"></button>
+        `).join('');
+      }
+
+      const prevBtn = document.getElementById('onboardingPrevBtn');
+      const nextBtn = document.getElementById('onboardingNextBtn');
+      if (prevBtn) {
+        prevBtn.disabled = onboardingStepIndex === 0;
+        prevBtn.classList.toggle('opacity-40', onboardingStepIndex === 0);
+      }
+      if (nextBtn) {
+        const isLast = onboardingStepIndex === ONBOARDING_STEPS.length - 1;
+        nextBtn.textContent = isLast ? '開始使用有零錢' : '下一步';
+      }
+
+      refreshIcons();
+    }
+
+    function stepOnboarding(delta) {
+      const nextIdx = onboardingStepIndex + delta;
+      if (nextIdx < 0) return;
+      if (nextIdx >= ONBOARDING_STEPS.length) {
+        finishOnboarding();
+        return;
+      }
+      onboardingStepIndex = nextIdx;
+      renderOnboardingStep();
+    }
+
+    function finishOnboarding() {
+      state.onboardingDone = true;
+      try {
+        localStorage.setItem(ONBOARDING_FLAG_KEY, '1');
+      } catch (err) {}
+      saveState();
+      closeModal('onboardingModal');
     }
 
     function bindCalendarSwipe() {
@@ -1765,6 +2162,9 @@
       setTxType('expense');
       switchMainTab('ledger');
       renderAll();
+      if (!state.onboardingDone) {
+        openOnboardingModal(0);
+      }
     });
 
     function generateAppleTouchIcon() {
@@ -1775,16 +2175,19 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        ctx.fillStyle = '#1c1917';
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#007aff');
+        grad.addColorStop(1, '#5856d6');
+        ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 180, 180);
 
-        ctx.strokeStyle = 'rgba(247, 246, 242, 0.25)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.arc(90, 90, 62, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = '#f7f6f2';
+        ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 64px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
